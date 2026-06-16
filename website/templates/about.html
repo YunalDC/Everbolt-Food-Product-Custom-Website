@@ -95,6 +95,68 @@ Learn about Everbolt Food Products, our natural wellness products, quality stand
         </div>
     </section>
 
+    <section class="faq-section">
+        <div class="container">
+
+            {% if faq.title %}
+                <h2 class="faq-title">{{ faq.title }}</h2>
+            {% else %}
+                <h2 class="faq-title">You Might Want to Know:</h2>
+            {% endif %}
+
+            <div class="faq-divider"></div>
+
+            {% if faq.content_json %}
+                {% for item in faq.content_json %}
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                        <span>{{ item.question|default:item.title }}</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-content">
+                        <p>{{ item.answer|default:item.description }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                        <span>FAQs</span><span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-content">
+                        <p>Find answers to frequently asked questions about our products, ordering, and delivery.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                        <span>Packaging Policy</span><span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-content">
+                        <p>All products are carefully packaged to maintain freshness and quality during transit.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                        <span>Our Values</span><span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-content">
+                        <p>We are committed to natural wellness, quality ingredients, and sustainable practices.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                        <span>How to Order</span><span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-content">
+                        <p>Browse our products and contact us for samples, pricing, hotel supply orders, and bulk orders.</p>
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+    </section>
+
     <!-- Testimonial Section -->
     <section class="testimonial-section">
         <div class="testimonial-overlay"></div>
@@ -113,7 +175,7 @@ Learn about Everbolt Food Products, our natural wellness products, quality stand
                     </p>
                     <div class="testimonial-person">
                         <div class="person-avatar">
-                            <img src="{% static 'images/testimonial-person.webp' %}" alt="Prabath Guruge">
+                            <img src="{% static 'images/prabath-guruge.webp' %}" alt="Prabath Guruge">
                         </div>
                         <div class="person-info">
                             <h4>Prabath Guruge</h4>
@@ -131,7 +193,7 @@ Learn about Everbolt Food Products, our natural wellness products, quality stand
                     </p>
                     <div class="testimonial-person">
                         <div class="person-avatar">
-                            <img src="{% static 'images/testimonial-person.webp' %}" alt="Prabath Guruge">
+                            <img src="{% static 'images/hashan.webp' %}" alt="Prabath Guruge">
                         </div>
                         <div class="person-info">
                             <h4>Hashan Fonseka</h4>
@@ -142,17 +204,15 @@ Learn about Everbolt Food Products, our natural wellness products, quality stand
 
                 <div class="testimonial-slide">
                     <p class="testimonial-text">
-                        We believe that natural, additive-free products are not just a choice —
-                        they are a lifestyle. At Everbolt, we bring that lifestyle to every
-                        household with care and passion.
+                        These recipes were created considering all the health and natural benefits 
+                        that can be obtained through Ayurvedic medicine throughout Sri Lanka
                     </p>
                     <div class="testimonial-person">
                         <div class="person-avatar">
-                            <img src="{% static 'images/testimonial-person.webp' %}" alt="Prabath Guruge">
+                            <img src="{% static 'images/prof.webp' %}" alt="Prabath Guruge">
                         </div>
                         <div class="person-info">
-                            <h4>Prabath Guruge</h4>
-                            <p>Director</p>
+                            <h4>Prof. Sajeewa Herapathdeniya</h4>
                         </div>
                     </div>
                 </div>

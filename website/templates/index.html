@@ -17,10 +17,348 @@
     {% endif %}
 {% endblock %}
 
+{% block extra_css %}
+<style>
+
+/* ================================================
+   ABOUT SECTION
+================================================ */
+
+.about-section {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #c0392b 0%, #e74c3c 40%, #f39c12 100%);
+    overflow: hidden;
+    position: relative;
+}
+
+.about-section::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 320px;
+    height: 320px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.about-section::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    left: -60px;
+    width: 240px;
+    height: 240px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.about-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    position: relative;
+    z-index: 2;
+}
+
+.about-text-col {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.about-eyebrow {
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+}
+
+.about-sub {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    margin: 0 0 14px;
+}
+
+.about-text-col h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+    margin: 0 0 20px;
+}
+
+.about-body {
+    font-family: 'Lato', sans-serif;
+    font-size: 15px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.8;
+    margin: 0 0 14px;
+}
+
+.about-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 12px 28px;
+    background: rgba(0,0,0,0.25);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.about-download-btn:hover {
+    background: rgba(0,0,0,0.4);
+    border-color: rgba(255,255,255,0.7);
+}
+
+.about-brand-col {
+    flex: 0 0 420px;
+    display: flex;
+    justify-content: center;
+}
+
+.about-brand-box {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 16px;
+    padding: 48px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    min-height: 260px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.about-brand-box::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 140px;
+    height: 140px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+}
+
+.about-brand-box::after {
+    content: '';
+    position: absolute;
+    bottom: -30px;
+    left: -30px;
+    width: 100px;
+    height: 100px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+}
+
+.about-brand-logo {
+    position: relative;
+    z-index: 2;
+    max-width: 280px;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+.about-tagline {
+    position: relative;
+    z-index: 2;
+    margin: 16px 0 0;
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    font-style: italic;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.3px;
+}
+
+/* ================================================
+   WHY CHOOSE US
+================================================ */
+
+.why-section {
+    padding: 80px 0;
+    background: #fafafa;
+}
+
+.why-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+    margin-top: 48px;
+}
+
+.why-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 36px 24px;
+    text-align: center;
+    border: 1px solid #f0f0f0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.why-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+}
+
+.why-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #fff0ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: #c0392b;
+    flex-shrink: 0;
+    transition: background 0.3s;
+}
+
+.why-card:hover .why-icon {
+    background: #c0392b;
+    color: #ffffff;
+}
+
+.why-card h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #1a1a1a;
+    letter-spacing: 0.8px;
+    margin: 0;
+}
+
+.why-card p {
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.7;
+    margin: 0;
+    flex: 1;
+}
+
+.why-btn {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 9px 22px;
+    background: #c0392b;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.why-btn:hover {
+    background: #96281b;
+}
+
+/* ================================================
+   RESPONSIVE — ABOUT & WHY
+================================================ */
+
+@media (max-width: 960px) {
+    .why-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .about-inner {
+        flex-direction: column;
+        gap: 36px;
+    }
+
+    .about-brand-col {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    .about-text-col h2 {
+        font-size: 26px;
+    }
+
+    .about-brand-box {
+        max-width: 100%;
+        min-height: 200px;
+        padding: 36px 24px;
+    }
+
+    .about-brand-logo {
+        max-width: 200px;
+    }
+}
+
+@media (max-width: 540px) {
+    .why-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .why-card {
+        padding: 24px 16px;
+    }
+
+    .why-icon {
+        width: 54px;
+        height: 54px;
+        font-size: 22px;
+    }
+
+    .why-card h3 {
+        font-size: 12px;
+    }
+
+    .about-section,
+    .why-section {
+        padding: 52px 0;
+    }
+}
+
+</style>
+{% endblock %}
+
 {% block content %}
 
 <!-- ================================================
-     HERO SECTION (Coca-Cola style)
+     HERO SECTION
 ================================================ -->
 <section class="hero-section">
 
@@ -94,6 +432,7 @@
     </div>
 </section>
 
+
 <!-- ================================================
      CATEGORIES
 ================================================ -->
@@ -113,7 +452,6 @@
         <div class="category-grid">
 
             {% if product_block and product_block.content_json %}
-
                 {% for item in product_block.content_json %}
                 <div class="category-card">
                     {% if item.image %}
@@ -209,82 +547,99 @@
     </div>
 </section>
 
+
 <!-- ================================================
-     ABOUT SECTION
+     ABOUT SECTION  — always visible
 ================================================ -->
-{% if about_summary %}
 <section class="about-section" id="about">
     <div class="about-inner">
 
         <div class="about-text-col">
             <p class="about-eyebrow">— About Us</p>
 
-            {% if about_summary.subtitle %}
-                <p class="about-sub">{{ about_summary.subtitle }}</p>
-            {% else %}
-                <p class="about-sub">A Few Words About Us</p>
-            {% endif %}
+            <p class="about-sub">
+                {% if about_summary and about_summary.subtitle %}
+                    {{ about_summary.subtitle }}
+                {% else %}
+                    A Few Words About Us
+                {% endif %}
+            </p>
 
-            {% if about_summary.title %}
+            {% if about_summary and about_summary.title %}
                 <h2>{{ about_summary.title }}</h2>
             {% endif %}
 
-            {% if about_summary.description %}
-                <p class="about-body">{{ about_summary.description|linebreaksbr }}</p>
-            {% endif %}
+            <p class="about-body">
+                {% if about_summary and about_summary.description %}
+                    {{ about_summary.description|linebreaksbr }}
+                {% else %}
+                    Everbolt Food Products, a proud subsidiary of the Everbolt Group Of Companies (Pvt) Ltd,
+                    delivers high-quality herbal teas, innovative dehydrated products, and convenient sachet
+                    packets, all crafted to promote health and wellness.
+                {% endif %}
+            </p>
 
-            {% if about_summary.button_text and about_summary.button_url %}
+            <p class="about-body">
+                {% if not about_summary or not about_summary.description %}
+                    Our products are all created using 100% natural, high-quality ingredients.
+                    Try our products and let us know what you think.
+                {% endif %}
+            </p>
+
+            {% if about_summary and about_summary.button_text and about_summary.button_url %}
                 <a href="{{ about_summary.button_url }}" class="about-download-btn">
-                    <span>→</span> {{ about_summary.button_text }}
+                    <span>⬇</span> {{ about_summary.button_text }}
                 </a>
             {% else %}
                 <a href="{% url 'about' %}" class="about-download-btn">
-                    <span>→</span> Read More
+                    <span>→</span> Learn More About Us
                 </a>
             {% endif %}
         </div>
 
         <div class="about-brand-col">
             <div class="about-brand-box">
-                {% if about_summary.image %}
-                    <img src="{{ about_summary.image.url }}" alt="{{ about_summary.title }}" class="about-brand-logo">
+                {% if about_summary and about_summary.image %}
+                    <img src="{{ about_summary.image.url }}" alt="Everbolt Food Products" class="about-brand-logo">
                 {% else %}
                     <img src="{% static 'images/logo.webp' %}" alt="Everbolt Food Products" class="about-brand-logo">
                 {% endif %}
 
-                {% if about_summary.content_json.tagline %}
-                    <p class="about-tagline">{{ about_summary.content_json.tagline }}</p>
-                {% else %}
-                    <p class="about-tagline">"A Commitment to Natural Wellness"</p>
-                {% endif %}
+                <p class="about-tagline">
+                    {% if about_summary and about_summary.content_json.tagline %}
+                        {{ about_summary.content_json.tagline }}
+                    {% else %}
+                        "A Commitment to Natural Wellness"
+                    {% endif %}
+                </p>
             </div>
         </div>
 
     </div>
 </section>
-{% endif %}
 
 
 <!-- ================================================
-     WHY CHOOSE US
+     WHY CHOOSE US  — always visible
 ================================================ -->
-{% if why_choose_us %}
 <section class="why-section">
     <div class="container">
 
-        {% if why_choose_us.title %}
-            <h2 class="section-title">{{ why_choose_us.title }}</h2>
-        {% else %}
-            <h2 class="section-title">Why Choose Us</h2>
-        {% endif %}
+        <h2 class="section-title">
+            {% if why_choose_us and why_choose_us.title %}
+                {{ why_choose_us.title }}
+            {% else %}
+                Why Choose Us
+            {% endif %}
+        </h2>
 
-        {% if why_choose_us.description %}
+        {% if why_choose_us and why_choose_us.description %}
             <p class="section-subtitle">{{ why_choose_us.description }}</p>
         {% endif %}
 
         <div class="why-grid">
 
-            {% if why_choose_us.content_json %}
+            {% if why_choose_us and why_choose_us.content_json %}
                 {% for item in why_choose_us.content_json %}
                 <div class="why-card">
                     <div class="why-icon">{{ item.icon|default:"✔" }}</div>
@@ -300,7 +655,7 @@
                 <div class="why-card">
                     <div class="why-icon">🌱</div>
                     <h3>100% NATURAL</h3>
-                    <p>All our products are 100% natural, crafted with care to ensure quality and purity.</p>
+                    <p>All our products are 100% natural, crafted with care to ensure quality and purity. Experience the essence of nature in every detail.</p>
                     <a href="{% url 'about' %}" class="why-btn">Read More</a>
                 </div>
                 <div class="why-card">
@@ -318,7 +673,7 @@
                 <div class="why-card">
                     <div class="why-icon">🚚</div>
                     <h3>DELIVERY</h3>
-                    <p>We ensure reliable and prompt delivery, bringing your products to you with care and efficiency.</p>
+                    <p>We ensure reliable and prompt delivery, bringing your products to you around the globe with care and efficiency.</p>
                     <a href="{% url 'contact' %}" class="why-btn">Read More</a>
                 </div>
             {% endif %}
@@ -326,16 +681,29 @@
         </div>
     </div>
 </section>
-{% endif %}
 
 
 <!-- ================================================
-     FEATURED PRODUCTS
+     CHOSEN PRODUCTS FROM ERP
+     This appears below Why Choose Us section
 ================================================ -->
 {% if home_products %}
 <section class="home-products-section">
     <div class="container">
-        <h2 class="section-title">Featured Products</h2>
+
+        <h2 class="section-title">
+            {% if home_product_section and home_product_section.section_title %}
+                {{ home_product_section.section_title }}
+            {% else %}
+                Chosen Products
+            {% endif %}
+        </h2>
+
+        {% if home_product_section and home_product_section.section_subtitle %}
+            <p class="section-subtitle">
+                {{ home_product_section.section_subtitle }}
+            </p>
+        {% endif %}
 
         <div class="product-grid">
             {% for product in home_products %}
@@ -346,11 +714,11 @@
                         {% if product.main_image %}
                             {% if product.main_image|slice:":4" == "http" %}
                                 <img src="{{ product.main_image }}"
-                                     alt="{{ product.product_name|default:product.display_name }}"
+                                     alt="{{ product.product_name|default:product.display_name_final|default:product.display_name }}"
                                      loading="lazy">
                             {% else %}
                                 <img src="{{ erp_media_base_url }}{{ product.main_image }}"
-                                     alt="{{ product.product_name|default:product.display_name }}"
+                                     alt="{{ product.product_name|default:product.display_name_final|default:product.display_name }}"
                                      loading="lazy">
                             {% endif %}
                         {% else %}
@@ -361,10 +729,21 @@
                     </div>
 
                     <div class="product-card-body compact-product-body">
-                        <p class="product-cat">{{ product.category_name|default:"Product" }}</p>
-                        <h4>{{ product.product_name|default:product.display_name }}</h4>
+
+                        {% if product.category_name %}
+                            <p class="product-cat">{{ product.category_name }}</p>
+                        {% else %}
+                            <p class="product-cat">Product</p>
+                        {% endif %}
+
+                        <h4>
+                            {{ product.product_name|default:product.display_name_final|default:product.display_name }}
+                        </h4>
+
                         {% if product.website_price %}
                             <p class="product-price">රු{{ product.website_price }}</p>
+                        {% elif product.final_price %}
+                            <p class="product-price">රු{{ product.final_price }}</p>
                         {% elif product.price %}
                             <p class="product-price">රු{{ product.price }}</p>
                         {% else %}
@@ -380,78 +759,10 @@
             </div>
             {% endfor %}
         </div>
-    </div>
-</section>
-{% endif %}
-
-
-<!-- ================================================
-     FAQ
-================================================ -->
-{% if faq %}
-<section class="faq-section">
-    <div class="container">
-
-        {% if faq.title %}
-            <h2 class="faq-title">{{ faq.title }}</h2>
-        {% else %}
-            <h2 class="faq-title">You Might Want to Know:</h2>
-        {% endif %}
-
-        <div class="faq-divider"></div>
-
-        {% if faq.content_json %}
-            {% for item in faq.content_json %}
-            <div class="faq-item">
-                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
-                    <span>{{ item.question|default:item.title }}</span>
-                    <span class="faq-icon">+</span>
-                </button>
-                <div class="faq-content">
-                    <p>{{ item.answer|default:item.description }}</p>
-                </div>
-            </div>
-            {% endfor %}
-
-        {% else %}
-            <div class="faq-item">
-                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
-                    <span>FAQs</span><span class="faq-icon">+</span>
-                </button>
-                <div class="faq-content">
-                    <p>Find answers to frequently asked questions about our products, ordering, and delivery.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
-                    <span>Packaging Policy</span><span class="faq-icon">+</span>
-                </button>
-                <div class="faq-content">
-                    <p>All products are carefully packaged to maintain freshness and quality during transit.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
-                    <span>Our Values</span><span class="faq-icon">+</span>
-                </button>
-                <div class="faq-content">
-                    <p>We are committed to natural wellness, quality ingredients, and sustainable practices.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
-                    <span>How to Order</span><span class="faq-icon">+</span>
-                </button>
-                <div class="faq-content">
-                    <p>Browse our products and contact us for samples, pricing, hotel supply orders, and bulk orders.</p>
-                </div>
-            </div>
-        {% endif %}
 
     </div>
 </section>
 {% endif %}
-
 
 <!-- ================================================
      CTA

@@ -25,4 +25,16 @@ urlpatterns = [
     # Checkout
     path("checkout/", views.checkout, name="checkout"),
     path("order-success/", views.order_success, name="order_success"),
+
+    # Policy Pages
+    path("privacy-policy/", views.privacy_policy, name="privacy_policy"),
+    path("terms-and-conditions/", views.terms_conditions, name="terms_conditions"),
+    path("delivery-charges/", views.delivery_charges, name="delivery_charges"),
+
+    # api
+    path(
+    "api/delivery-charge/",
+    views.website_delivery_charge_api,
+    name="website_delivery_charge_api"
+    ),
 ]

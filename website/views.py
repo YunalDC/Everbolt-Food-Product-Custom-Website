@@ -4,9 +4,12 @@ import requests
 from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import render, redirect
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_protect
 from django.utils import timezone
 from django.http import JsonResponse
+from django.forms import modelformset_factory
 from django.urls import reverse
 
 from .forms import WebsiteEnquiryForm
@@ -16,6 +19,17 @@ from .models import LocalWebsiteOrder, LocalWebsiteOrderItem
 # ============================================================
 # HELPER FUNCTIONS
 # ============================================================
+
+def privacy_policy(request):
+    return render(request, "privacy-policy.html")
+
+
+def terms_conditions(request):
+    return render(request, "terms-conditions.html")
+
+
+def delivery_charges(request):
+    return render(request, "delivery-charges.html")
 
 def get_product_name(product):
     return (
@@ -68,34 +82,45 @@ def home(request):
     settings_data = fetch_from_erp("settings/", default={})
     categories = fetch_from_erp("categories/", default=[])
 
-    home_product_section = fetch_from_erp(
-        "home-products/",
-        default={
-            "enabled": False,
-            "section_title": "Our Products",
-            "mode": "selected_category",
-            "selected_category": None,
-            "products": [],
-            "categories": [],
+    hero = fetch_from_erp("homepage/", default={}).get("hero", {})
+    product_block = fetch_from_erp("homepage/", default={}).get("categories", {})
+    about_summary = fetch_from_erp("homepage/", default={}).get("about", {})
+    why_choose_us = fetch_from_erp("homepage/", default={}).get("why_choose_us", {})
+    cta = fetch_from_erp("homepage/", default={}).get("cta", {})
+
+    # NEW: fetch chosen products from ERP
+    home_products_data = fetch_from_erp("home-products/", default={})
+
+    print("HOME PRODUCTS DATA:", home_products_data)
+
+    home_products = []
+    home_product_section = {}
+
+    if home_products_data and home_products_data.get("enabled") is True:
+        home_products = home_products_data.get("products", [])
+
+        home_product_section = {
+            "section_title": home_products_data.get("section_title", "Chosen Products"),
+            "section_subtitle": home_products_data.get("section_subtitle", ""),
         }
-    )
-
-    all_products = fetch_from_erp("products/", default=[])
-
-    dehydrated_products = [
-        product for product in all_products
-        if is_dehydrated_product(product)
-    ][:12]
 
     return render(request, "index.html", {
         "settings": settings_data,
         "categories": categories,
-        "home_product_section": home_product_section,
-        "products": all_products,
-        "dehydrated_products": dehydrated_products,
-        "erp_media_base_url": settings.ERP_BASE_URL,
-    })
 
+        "hero": hero,
+        "product_block": product_block,
+        "about_summary": about_summary,
+        "why_choose_us": why_choose_us,
+        "cta": cta,
+
+        # IMPORTANT
+        "home_products": home_products,
+        "home_product_section": home_product_section,
+
+        # If API returns full image URL, keep this empty
+        "erp_media_base_url": "",
+    })
 
 # ============================================================
 # ABOUT VIEW
@@ -366,13 +391,17 @@ def add_to_cart(request, pk):
         messages.error(request, "Product not found.")
         return redirect("products")
 
+    # Get quantity from product detail page
     try:
         quantity = int(request.POST.get("quantity", 1))
-    except ValueError:
+    except (ValueError, TypeError):
         quantity = 1
 
     if quantity < 1:
         quantity = 1
+
+    if quantity > 99:
+        quantity = 99
 
     product_name = (
         product.get("display_name_final")
@@ -388,41 +417,84 @@ def add_to_cart(request, pk):
         or "0.00"
     )
 
-    product_image = product.get("main_image") or ""
+    product_image = (
+        product.get("image_url")
+        or product.get("main_image")
+        or ""
+    )
+
+    # Important for courier charge calculation
+    estimated_weight_kg = (
+        product.get("estimated_weight_kg")
+        or product.get("weight_kg")
+        or "0.000"
+    )
 
     inventory_product_id = None
+    inventory_product = product.get("inventory_product")
 
-    if product.get("inventory_product"):
-        if isinstance(product.get("inventory_product"), dict):
-            inventory_product_id = product["inventory_product"].get("id")
+    if inventory_product:
+        if isinstance(inventory_product, dict):
+            inventory_product_id = inventory_product.get("id")
         else:
-            inventory_product_id = product.get("inventory_product")
+            inventory_product_id = inventory_product
+
+    # If your serializer sends inventory_product_id separately, use it as fallback
+    if not inventory_product_id:
+        inventory_product_id = product.get("inventory_product_id")
 
     cart = get_cart(request)
     product_key = str(pk)
 
+    # If product already exists, increase quantity
     if product_key in cart:
-        cart[product_key]["quantity"] += quantity
+        existing_qty = int(cart[product_key].get("quantity", 0))
+        new_qty = existing_qty + quantity
+
+        if new_qty > 99:
+            new_qty = 99
+
+        cart[product_key]["quantity"] = new_qty
+
+        # Update product details in case ERP price/name/weight changed
+        cart[product_key]["name"] = product_name
+        cart[product_key]["price"] = str(product_price)
+        cart[product_key]["image"] = product_image
+        cart[product_key]["inventory_product_id"] = inventory_product_id
+        cart[product_key]["sku"] = product.get("sku") or product.get("product_id") or ""
+
+        # Important: update weight for existing cart item too
+        cart[product_key]["estimated_weight_kg"] = str(estimated_weight_kg)
+
     else:
         cart[product_key] = {
             "product_id": pk,
+            "website_product_id": pk,
             "inventory_product_id": inventory_product_id,
+
             "name": product_name,
             "price": str(product_price),
             "quantity": quantity,
             "image": product_image,
             "sku": product.get("sku") or product.get("product_id") or "",
+
+            # Important for checkout courier calculation
+            "estimated_weight_kg": str(estimated_weight_kg),
         }
 
     save_cart(request, cart)
 
-    messages.success(request, f"{product_name} added to cart.")
-    return redirect("cart")
+    request.session.modified = True
 
+    messages.success(request, f"{product_name} added to cart.")
+
+    return redirect("cart")
 
 def cart_view(request):
     settings_data = fetch_from_erp("settings/", default={})
     items, subtotal = build_cart_items(request)
+
+
 
     return render(request, "cart.html", {
         "settings": settings_data,
@@ -502,54 +574,78 @@ def post_to_erp(endpoint, payload=None, default=None):
         print("ERP POST ERROR:", e)
         return default
 
-
-# ============================================================
-# CART WEIGHT CALCULATION
-# ============================================================
-
-def calculate_cart_weight_kg(items):
-    """
-    Calculate total cart weight using product estimated weight.
-
-    Formula:
-    total cart weight = product estimated_weight_kg × quantity
-
-    Example:
-    Product weight = 0.25kg
-    Quantity = 4
-    Total = 1.00kg
-    """
-
-    total_weight = Decimal("0.00")
-
-    for item in items:
-        quantity = Decimal(str(item.get("quantity", "1")))
-
-        estimated_weight_kg = (
-            item.get("estimated_weight_kg")
-            or item.get("weight_kg")
-            or item.get("weight")
-            or "0.00"
-        )
-
-        try:
-            item_weight = Decimal(str(estimated_weight_kg))
-        except Exception:
-            item_weight = Decimal("0.00")
-
-        total_weight += quantity * item_weight
-
-    # Safety fallback
-    # If all product weights are missing or 0, use 1kg.
-    if total_weight <= 0:
-        total_weight = Decimal("1.00")
-
-    return total_weight
-
-
 # ============================================================
 # DELIVERY CHARGE API CALL TO ERP
 # ============================================================
+
+def safe_decimal(value, default="0.00"):
+    try:
+        if value in [None, ""]:
+            return Decimal(default)
+        return Decimal(str(value).replace(",", ""))
+    except Exception:
+        return Decimal(default)
+
+
+def build_cart_items(request):
+    cart = request.session.get("cart", {})
+
+    items = []
+    subtotal = Decimal("0.00")
+
+    for product_id, item in cart.items():
+        quantity = safe_decimal(item.get("quantity", "1"), "1")
+        price = safe_decimal(item.get("price", "0.00"), "0.00")
+        line_total = price * quantity
+
+        estimated_weight_kg = safe_decimal(
+            item.get("estimated_weight_kg")
+            or item.get("weight_kg")
+            or "0.000",
+            "0.000"
+        )
+
+        line_weight_kg = estimated_weight_kg * quantity
+
+        subtotal += line_total
+
+        items.append({
+            "id": item.get("id") or product_id,
+            "product_id": product_id,
+            "website_product_id": item.get("website_product_id") or product_id,
+            "inventory_product_id": item.get("inventory_product_id"),
+
+            "name": item.get("name", "Product"),
+            "sku": item.get("sku", ""),
+            "image": item.get("image", ""),
+
+            "quantity": quantity,
+            "price": price,
+            "line_total": line_total,
+
+            "estimated_weight_kg": estimated_weight_kg,
+            "line_weight_kg": line_weight_kg,
+        })
+
+    return items, subtotal.quantize(Decimal("0.01"))
+
+
+def calculate_cart_weight_kg(items):
+    total_weight = Decimal("0.000")
+
+    for item in items:
+        quantity = safe_decimal(item.get("quantity", "1"), "1")
+
+        estimated_weight_kg = safe_decimal(
+            item.get("estimated_weight_kg")
+            or "0.000",
+            "0.000"
+        )
+
+        total_weight += estimated_weight_kg * quantity
+
+    return total_weight.quantize(Decimal("0.001"))
+
 
 def calculate_delivery_charge_from_erp(
     province,
@@ -560,15 +656,15 @@ def calculate_delivery_charge_from_erp(
     payment_method="COD",
 ):
     """
-    Website sends delivery information to ERP.
-    ERP calculates the delivery charge according to courier rules.
+    Food Website calls ERP API:
+    http://127.0.0.1:4000/api/website/calculate-delivery-charge/
     """
 
     payload = {
         "province": province or "",
         "district": district or "",
         "city": city or "",
-        "weight_kg": str(weight_kg or "0.00"),
+        "weight_kg": str(weight_kg or "0.000"),
         "order_total": str(order_total or "0.00"),
         "payment_method": payment_method or "COD",
     }
@@ -600,14 +696,17 @@ def calculate_delivery_charge_from_erp(
     if response.status_code == 200 and data.get("success") is True:
         return {
             "success": True,
-            "message": "Delivery charge calculated.",
-            "delivery_charge": Decimal(str(data.get("delivery_charge", "0.00"))),
+            "message": data.get("message", "Delivery charge calculated."),
+            "delivery_charge": safe_decimal(data.get("delivery_charge", "0.00")),
+            "final_total": safe_decimal(data.get("final_total", "0.00")),
+            "actual_weight": data.get("actual_weight"),
+            "chargeable_weight": data.get("chargeable_weight"),
             "data": data,
         }
 
     return {
         "success": False,
-        "message": data.get("message", "Delivery charge could not be calculated."),
+        "message": data.get("message", "Unable to calculate delivery charge."),
         "delivery_charge": Decimal("0.00"),
         "data": data,
     }
@@ -719,6 +818,9 @@ def checkout(request):
 
     items, subtotal = build_cart_items(request)
 
+    print("CART SESSION:", request.session.get("cart", {}))
+    print("BUILT ITEMS:", items)
+
     if not items:
         last_order = request.session.get("last_order")
 
@@ -773,7 +875,6 @@ def checkout(request):
         # ------------------------------------------------------------
         # 1. Calculate delivery charge from ERP before saving order
         # ------------------------------------------------------------
-
         delivery_result = calculate_delivery_charge_from_erp(
             province=province,
             district=district,
@@ -783,14 +884,17 @@ def checkout(request):
             payment_method=payment_method,
         )
 
-        if not delivery_result["success"]:
+        if not delivery_result.get("success"):
             if is_ajax:
                 return JsonResponse({
                     "success": False,
-                    "message": delivery_result["message"],
+                    "message": delivery_result.get("message", "Delivery charge could not be calculated."),
                 }, status=400)
 
-            messages.error(request, delivery_result["message"])
+            messages.error(
+                request,
+                delivery_result.get("message", "Delivery charge could not be calculated.")
+            )
             return redirect("checkout")
 
         shipping_charge = delivery_result["delivery_charge"]
@@ -803,7 +907,6 @@ def checkout(request):
         # ------------------------------------------------------------
         # 2. Save order locally first
         # ------------------------------------------------------------
-
         local_order = LocalWebsiteOrder.objects.create(
             website_order_number=website_order_number,
 
@@ -832,7 +935,6 @@ def checkout(request):
         # ------------------------------------------------------------
         # 3. Save order items locally
         # ------------------------------------------------------------
-
         for item in items:
             website_product_id = (
                 item.get("id")
@@ -846,15 +948,14 @@ def checkout(request):
                 inventory_product_id=item.get("inventory_product_id"),
                 product_name=item.get("name", ""),
                 sku=item.get("sku", ""),
-                quantity=Decimal(str(item.get("quantity", 1))),
-                unit_price=Decimal(str(item.get("price", "0.00"))),
-                line_total=Decimal(str(item.get("line_total", "0.00"))),
+                quantity=safe_decimal(item.get("quantity", "1"), "1"),
+                unit_price=safe_decimal(item.get("price", "0.00")),
+                line_total=safe_decimal(item.get("line_total", "0.00")),
             )
 
         # ------------------------------------------------------------
         # 4. Save success data in session
         # ------------------------------------------------------------
-
         request.session["last_order"] = {
             "order_id": website_order_number,
             "customer_name": customer_name,
@@ -872,14 +973,12 @@ def checkout(request):
         # ------------------------------------------------------------
         # 5. Clear cart immediately
         # ------------------------------------------------------------
-
         request.session["cart"] = {}
         request.session.modified = True
 
         # ------------------------------------------------------------
         # 6. Send order to ERP in background
         # ------------------------------------------------------------
-
         thread = threading.Thread(
             target=sync_order_to_erp_background,
             args=(local_order.id,)
@@ -890,7 +989,6 @@ def checkout(request):
         # ------------------------------------------------------------
         # 7. Return success immediately
         # ------------------------------------------------------------
-
         if is_ajax:
             return JsonResponse({
                 "success": True,
@@ -927,3 +1025,66 @@ def order_success(request):
         "phone": last_order.get("phone"),
         "subtotal": last_order.get("subtotal"),
     })
+
+################ WEBSITE DELIVERY CHARGE API ##################
+
+@csrf_protect
+@require_POST
+def website_delivery_charge_api(request):
+    province = request.POST.get("province", "").strip()
+    district = request.POST.get("district", "").strip()
+    city = request.POST.get("city", "").strip()
+    weight_kg = request.POST.get("weight_kg", "0.000").strip()
+    order_total = request.POST.get("order_total", "0.00").strip()
+    payment_method = request.POST.get("payment_method", "COD").strip() or "COD"
+
+    if not district:
+        return JsonResponse({
+            "success": False,
+            "message": "Please select your district.",
+            "delivery_charge": "0.00",
+            "final_total": order_total,
+            "actual_weight": weight_kg,
+            "chargeable_weight": weight_kg,
+        }, status=400)
+
+    order_total_decimal = safe_decimal(order_total, "0.00")
+    weight_decimal = safe_decimal(weight_kg, "0.000")
+
+    result = calculate_delivery_charge_from_erp(
+        province=province,
+        district=district,
+        city=city,
+        weight_kg=weight_decimal,
+        order_total=order_total_decimal,
+        payment_method=payment_method,
+    )
+
+    if result.get("success") is True:
+        delivery_charge = result.get("delivery_charge", Decimal("0.00"))
+        final_total = order_total_decimal + delivery_charge
+        erp_data = result.get("data", {})
+
+        return JsonResponse({
+            "success": True,
+            "message": result.get("message", "Delivery charge calculated."),
+            "delivery_charge": str(delivery_charge),
+            "final_total": str(final_total),
+            "actual_weight": str(erp_data.get("actual_weight", weight_decimal)),
+            "chargeable_weight": str(erp_data.get("chargeable_weight", weight_decimal)),
+            "base_charge": str(erp_data.get("base_charge", "0.00")),
+            "extra_charge": str(erp_data.get("extra_charge", "0.00")),
+            "extra_kg_count": erp_data.get("extra_kg_count", 0),
+            "matched_rate": erp_data.get("matched_rate", {}),
+            "data": erp_data,
+        })
+
+    return JsonResponse({
+        "success": False,
+        "message": result.get("message", "Unable to calculate delivery charge."),
+        "delivery_charge": "0.00",
+        "final_total": str(order_total_decimal),
+        "actual_weight": str(weight_decimal),
+        "chargeable_weight": str(weight_decimal),
+        "data": result.get("data", {}),
+    }, status=400)

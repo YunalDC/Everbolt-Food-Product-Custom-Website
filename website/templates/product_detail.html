@@ -88,9 +88,9 @@
                         {% else %}
                             <div class="gallery-placeholder">
                                 <svg viewBox="0 0 80 80" fill="none" width="80" height="80">
-                                    <rect x="10" y="20" width="60" height="45" rx="4" stroke="#D4A853" stroke-width="2"/>
-                                    <circle cx="28" cy="35" r="7" stroke="#D4A853" stroke-width="1.5"/>
-                                    <path d="M10 52 l18-14 14 10 10-8 18 12" stroke="#D4A853" stroke-width="1.5" fill="none"/>
+                                    <rect x="10" y="20" width="60" height="45" rx="4" stroke="#C1272D" stroke-width="2"/>
+                                    <circle cx="28" cy="35" r="7" stroke="#C1272D" stroke-width="1.5"/>
+                                    <path d="M10 52 l18-14 14 10 10-8 18 12" stroke="#C1272D" stroke-width="1.5" fill="none"/>
                                 </svg>
                                 <p>No image available</p>
                             </div>
@@ -223,27 +223,19 @@
                 </div>
 
                 <!-- Quantity + Add to Cart -->
-                <div class="product-cart-row">
+                <form method="post" action="{% url 'add_to_cart' product.id %}" class="product-cart-row">
+                    {% csrf_token %}
+
                     <div class="qty-control">
-                        <button class="qty-btn" onclick="adjustQty(-1)" type="button">−</button>
-                        <input id="qtyInput" class="qty-input" type="number" value="1" min="1" max="99" readonly>
-                        <button class="qty-btn" onclick="adjustQty(1)" type="button">+</button>
+                        <button class="qty-btn" onclick="adjustProductQty(this, -1)" type="button" aria-label="Decrease quantity">−</button>
+                        <input name="quantity" class="qty-input" type="number" value="1" min="1" max="99" readonly aria-label="Quantity">
+                        <button class="qty-btn" onclick="adjustProductQty(this, 1)" type="button" aria-label="Increase quantity">+</button>
                     </div>
 
-                    <form method="post" action="{% url 'add_to_cart' product.id %}" class="product-cart-row">
-                        {% csrf_token %}
-
-                        <div class="qty-control">
-                            <button class="qty-btn" onclick="adjustQty(-1)" type="button">−</button>
-                            <input id="qtyInput" name="quantity" class="qty-input" type="number" value="1" min="1" max="99" readonly>
-                            <button class="qty-btn" onclick="adjustQty(1)" type="button">+</button>
-                        </div>
-
-                        <button class="btn-add-to-cart" type="submit">
-                            Add to Cart
-                        </button>
-                    </form>
-                </div>
+                    <button class="btn-add-to-cart" type="submit">
+                        Add to Cart
+                    </button>
+                </form>
 
                 <!-- Contact Actions -->
                 <div class="product-actions">
@@ -481,34 +473,19 @@
         btn.classList.add('thumb-active');
     }
 
-    function adjustQty(delta) {
-        const input = document.getElementById('qtyInput');
+    function adjustProductQty(btn, delta) {
+        const control = btn.closest('.qty-control');
+        const input = control ? control.querySelector('.qty-input') : null;
 
         if (!input) {
             return;
         }
 
-        const val = parseInt(input.value) + delta;
+        const val = parseInt(input.value, 10) + delta;
 
         if (val >= 1 && val <= 99) {
             input.value = val;
         }
-    }
-
-    function addToCart() {
-        const btn = document.querySelector('.btn-add-to-cart');
-
-        if (!btn) {
-            return;
-        }
-
-        btn.textContent = '✓ Added!';
-        btn.classList.add('btn-added');
-
-        setTimeout(() => {
-            btn.textContent = 'Add to Cart';
-            btn.classList.remove('btn-added');
-        }, 2000);
     }
 
     function switchTab(btn, panelId) {
