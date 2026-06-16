@@ -1,0 +1,434 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout – Everbolt Foods{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="order-overlay" id="orderOverlay" role="status" aria-live="polite" aria-label="Placing your order">
+
+    <div class="order-spinner" id="overlaySpinner"></div>
+
+    <div class="order-check" id="overlayCheck" style="display: none;">
+        <svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+            <circle class="check-circle" cx="26" cy="26" r="24"/>
+            <polyline class="check-tick" points="14,27 21,34 38,17"/>
+        </svg>
+    </div>
+
+    <div class="order-overlay-text">
+        <h2 id="overlayTitle">Placing your order…</h2>
+        <p id="overlaySubtitle">Please don't close this window.</p>
+    </div>
+
+    <div class="order-steps" aria-hidden="true">
+        <div class="order-step-dot active" id="step1"></div>
+        <div class="order-step-dot" id="step2"></div>
+        <div class="order-step-dot" id="step3"></div>
+    </div>
+
+</div>
+
+
+<section class="page-hero">
+    <div class="container">
+        <h1>Checkout</h1>
+        <p>Complete your order with Cash on Delivery.</p>
+    </div>
+</section>
+
+
+<section class="checkout-section">
+    <div class="container checkout-layout">
+
+        <form method="post" class="checkout-form" id="checkoutForm" action="{% url 'checkout' %}">
+            {% csrf_token %}
+
+            <h2>Customer Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="customer_name">Full Name *</label>
+                    <input 
+                        type="text" 
+                        id="customer_name" 
+                        name="customer_name"
+                        placeholder="Your full name" 
+                        required 
+                        autocomplete="name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone"
+                        placeholder="+94 77 000 0000" 
+                        required 
+                        autocomplete="tel"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email"
+                        placeholder="you@example.com" 
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="province">Province</label>
+                    <input 
+                        type="text" 
+                        id="province" 
+                        name="province"
+                        placeholder="Western Province"
+                        autocomplete="address-level1"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="district">District *</label>
+                    <select 
+                        id="district" 
+                        name="district"
+                        required
+                        autocomplete="address-level2"
+                    >
+                        <option value="">Select District</option>
+                        <option value="Colombo">Colombo</option>
+                        <option value="Gampaha">Gampaha</option>
+                        <option value="Kalutara">Kalutara</option>
+                        <option value="Kandy">Kandy</option>
+                        <option value="Matale">Matale</option>
+                        <option value="Nuwara Eliya">Nuwara Eliya</option>
+                        <option value="Galle">Galle</option>
+                        <option value="Matara">Matara</option>
+                        <option value="Hambantota">Hambantota</option>
+                        <option value="Jaffna">Jaffna</option>
+                        <option value="Kilinochchi">Kilinochchi</option>
+                        <option value="Mannar">Mannar</option>
+                        <option value="Mullaitivu">Mullaitivu</option>
+                        <option value="Vavuniya">Vavuniya</option>
+                        <option value="Trincomalee">Trincomalee</option>
+                        <option value="Batticaloa">Batticaloa</option>
+                        <option value="Ampara">Ampara</option>
+                        <option value="Kurunegala">Kurunegala</option>
+                        <option value="Puttalam">Puttalam</option>
+                        <option value="Anuradhapura">Anuradhapura</option>
+                        <option value="Polonnaruwa">Polonnaruwa</option>
+                        <option value="Badulla">Badulla</option>
+                        <option value="Monaragala">Monaragala</option>
+                        <option value="Ratnapura">Ratnapura</option>
+                        <option value="Kegalle">Kegalle</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City / Area *</label>
+                    <input 
+                        type="text" 
+                        id="city" 
+                        name="city"
+                        placeholder="Example: Nugegoda, Colombo 01, Kandy" 
+                        required 
+                        autocomplete="address-level3"
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label for="address">Delivery Address *</label>
+                    <textarea 
+                        id="address" 
+                        name="address" 
+                        rows="4"
+                        placeholder="Street, city, district, postal code"
+                        required 
+                        autocomplete="street-address"
+                    ></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label for="note">Order Note</label>
+                    <textarea 
+                        id="note" 
+                        name="note" 
+                        rows="3"
+                        placeholder="Any special requests or instructions…"
+                    ></textarea>
+                </div>
+
+            </div>
+
+            <div class="payment-box">
+                <h3>Payment Method</h3>
+
+                <label class="cod-option">
+                    <input type="radio" name="payment_method" value="COD" checked>
+                    Cash on Delivery
+                </label>
+
+                <p>Delivery charge will be calculated according to your district, city and parcel weight.</p>
+            </div>
+
+            <button type="submit" class="btn-primary checkout-submit-btn" id="placeOrderBtn">
+                Place Order
+            </button>
+
+        </form>
+
+
+        <aside class="order-summary-box">
+            <h2>Your Order</h2>
+
+            {% for item in cart_items %}
+                <div class="order-summary-item">
+                    <span>{{ item.name }} × {{ item.quantity }}</span>
+                    <strong>රු{{ item.line_total }}</strong>
+                </div>
+            {% endfor %}
+
+            <div class="order-summary-total">
+                <span>Subtotal</span>
+                <strong>රු{{ subtotal }}</strong>
+            </div>
+
+            <div class="order-summary-total">
+                <span>Estimated Weight</span>
+                <strong>{{ cart_weight_kg }} kg</strong>
+            </div>
+
+            <div class="order-summary-total">
+                <span>Delivery Charge</span>
+                <strong>Calculated after address</strong>
+            </div>
+
+            <div class="order-summary-total">
+                <span>Final Total</span>
+                <strong>Calculated at checkout</strong>
+            </div>
+
+            <div class="order-summary-secure">
+                🔒 Secured by Cash on Delivery
+            </div>
+        </aside>
+
+    </div>
+</section>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    console.log('Checkout JS loaded');
+
+    const form       = document.getElementById('checkoutForm');
+    const overlay    = document.getElementById('orderOverlay');
+    const spinner    = document.getElementById('overlaySpinner');
+    const checkEl    = document.getElementById('overlayCheck');
+    const titleEl    = document.getElementById('overlayTitle');
+    const subtitleEl = document.getElementById('overlaySubtitle');
+    const dot1       = document.getElementById('step1');
+    const dot2       = document.getElementById('step2');
+    const dot3       = document.getElementById('step3');
+    const submitBtn  = document.getElementById('placeOrderBtn');
+
+    let isSubmitting = false;
+
+    if (!form) {
+        console.log('Checkout form not found');
+        return;
+    }
+
+    const steps = [
+        {
+            dot: dot1,
+            title: 'Calculating delivery charge…',
+            sub: 'Please wait while we check your delivery area.'
+        },
+        {
+            dot: dot2,
+            title: 'Placing your order…',
+            sub: 'Your order is being saved securely.'
+        },
+        {
+            dot: dot3,
+            title: 'Sending order to ERP…',
+            sub: 'Please wait until the order is completed.'
+        }
+    ];
+
+    function showOverlay() {
+        if (!overlay) return;
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function hideOverlay() {
+        if (!overlay) return;
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function setStep(index) {
+        steps.forEach(function (step, i) {
+            if (!step.dot) return;
+
+            step.dot.classList.remove('active', 'done');
+
+            if (i < index) {
+                step.dot.classList.add('done');
+            }
+
+            if (i === index) {
+                step.dot.classList.add('active');
+            }
+        });
+
+        if (titleEl) {
+            titleEl.textContent = steps[index].title;
+        }
+
+        if (subtitleEl) {
+            subtitleEl.textContent = steps[index].sub;
+        }
+    }
+
+    function showSuccessBeforeRedirect() {
+        if (spinner) {
+            spinner.style.display = 'none';
+        }
+
+        if (checkEl) {
+            checkEl.style.display = 'block';
+        }
+
+        if (titleEl) {
+            titleEl.textContent = 'Order completed!';
+        }
+
+        if (subtitleEl) {
+            subtitleEl.textContent = 'Redirecting to confirmation page...';
+        }
+
+        steps.forEach(function (step) {
+            if (!step.dot) return;
+            step.dot.classList.remove('active');
+            step.dot.classList.add('done');
+        });
+    }
+
+    function resetButton() {
+        isSubmitting = false;
+
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Place Order';
+        }
+    }
+
+    function showError(message) {
+        hideOverlay();
+        resetButton();
+        alert(message || 'Order could not be placed. Please try again.');
+    }
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        console.log('Checkout form intercepted by AJAX');
+
+        if (isSubmitting) {
+            console.log('Duplicate submit stopped');
+            return;
+        }
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        isSubmitting = true;
+
+        showOverlay();
+        setStep(0);
+
+        if (spinner) {
+            spinner.style.display = 'block';
+        }
+
+        if (checkEl) {
+            checkEl.style.display = 'none';
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing Order...';
+        }
+
+        setTimeout(function () {
+            if (isSubmitting) {
+                setStep(1);
+            }
+        }, 700);
+
+        setTimeout(function () {
+            if (isSubmitting) {
+                setStep(2);
+            }
+        }, 1600);
+
+        try {
+            const formData = new FormData(form);
+
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            console.log('Checkout response:', data);
+
+            if (data.success === true) {
+                showSuccessBeforeRedirect();
+
+                setTimeout(function () {
+                    window.location.href = data.redirect_url;
+                }, 600);
+
+                return;
+            }
+
+            if (data.redirect_url) {
+                window.location.href = data.redirect_url;
+                return;
+            }
+
+            showError(data.message || 'Order could not be placed.');
+
+        } catch (error) {
+            console.error('Checkout submit error:', error);
+            showError('Connection error. Please check ERP server and try again.');
+        }
+    });
+});
+</script>
+
+{% endblock %}

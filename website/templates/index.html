@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if hero and hero.title %}
+        {{ hero.title }} | Everbolt Foods
+    {% else %}
+        Everbolt Foods | Hotel Suppliers in Sri Lanka
+    {% endif %}
+{% endblock %}
+
+{% block meta_description %}
+    {% if hero and hero.description %}
+        {{ hero.description|truncatewords:25 }}
+    {% else %}
+        Everbolt Food Products supplies flavoured tea, herbal tea, spices, dried fruits, kithul products and hotel supply products in Sri Lanka.
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- ================================================
+     HERO SECTION (Coca-Cola style)
+================================================ -->
+<section class="hero-section">
+
+    <div class="hero-bg-video-wrap">
+        <video class="hero-bg-video" autoplay muted loop playsinline>
+            <source src="{% static 'videos/edited-bg-video.mp4' %}" type="video/mp4">
+        </video>
+        <div class="hero-bg-overlay"></div>
+    </div>
+
+    <div class="hero-container">
+
+        <div class="hero-text-col">
+            <h1>We Refresh<br>Your Business<br>and Make a<br>Difference</h1>
+            <p class="hero-sub">Premium teas, spices, kithul products &amp; hotel supplies across Sri Lanka.</p>
+            <a href="{% url 'products' %}" class="hero-cta-btn">Explore Products</a>
+        </div>
+
+        <div class="hero-slider-col">
+            <div class="hero-slider" id="heroSlider">
+
+                {% if hero and hero.content_json %}
+                    {% for slide in hero.content_json %}
+                    <div class="hero-slide {% if forloop.first %}active{% endif %}">
+                        <img src="{{ slide.image }}" alt="{{ slide.title|default:'Everbolt Foods' }}">
+                        {% if slide.title %}
+                        <div class="hero-slide-overlay">
+                            <span class="hero-slide-tag">{{ slide.tag|default:"Featured" }}</span>
+                            <h3>{{ slide.title }}</h3>
+                            {% if slide.button_text %}
+                            <a href="{{ slide.url|default:'#' }}" class="hero-slide-btn">{{ slide.button_text }}</a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="hero-slide active">
+                        <img src="{% static 'images/main-bg.webp' %}" alt="Everbolt Foods Products">
+                        <div class="hero-slide-overlay">
+                            <span class="hero-slide-tag">Featured</span>
+                            <h3>Premium Flavoured &amp; Herbal Teas</h3>
+                            <a href="{% url 'products' %}?q=flavoured tea" class="hero-slide-btn">Explore</a>
+                        </div>
+                    </div>
+                    <div class="hero-slide">
+                        <img src="{% static 'images/spices-powder.webp' %}" alt="Spices">
+                        <div class="hero-slide-overlay">
+                            <span class="hero-slide-tag">Featured</span>
+                            <h3>Authentic Sri Lankan Spices</h3>
+                            <a href="{% url 'products' %}?q=spices" class="hero-slide-btn">Explore</a>
+                        </div>
+                    </div>
+                    <div class="hero-slide">
+                        <img src="{% static 'images/kithul-products-foods.webp' %}" alt="Kithul Products">
+                        <div class="hero-slide-overlay">
+                            <span class="hero-slide-tag">Featured</span>
+                            <h3>Natural Kithul Products</h3>
+                            <a href="{% url 'products' %}?q=kithul" class="hero-slide-btn">Explore</a>
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="hero-slider-dots" id="heroDots"></div>
+            <button class="hero-slider-arrow prev" id="heroPrev">‹</button>
+            <button class="hero-slider-arrow next" id="heroNext">›</button>
+        </div>
+
+    </div>
+</section>
+
+<!-- ================================================
+     CATEGORIES
+================================================ -->
+<section class="categories-section" id="categories">
+    <div class="container">
+
+        {% if product_block and product_block.title %}
+            <h2 class="section-title">{{ product_block.title }}</h2>
+        {% else %}
+            <h2 class="section-title">Shop by Category</h2>
+        {% endif %}
+
+        {% if product_block and product_block.subtitle %}
+            <p class="section-subtitle">{{ product_block.subtitle }}</p>
+        {% endif %}
+
+        <div class="category-grid">
+
+            {% if product_block and product_block.content_json %}
+
+                {% for item in product_block.content_json %}
+                <div class="category-card">
+                    {% if item.image %}
+                        <img src="{{ item.image }}" alt="{{ item.title }}">
+                    {% else %}
+                        <img src="{% static 'images/no-image.webp' %}" alt="{{ item.title }}">
+                    {% endif %}
+                    <div class="category-label">
+                        <h3>{{ item.title }}</h3>
+                        {% if item.description %}
+                            <p>{{ item.description }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="category-btn-wrap">
+                        <a href="{{ item.url|default:'#' }}" class="category-btn">
+                            {{ item.button_text|default:"Shop Now" }} &rarr;
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+
+            {% else %}
+
+                <div class="category-card">
+                    <img src="{% static 'images/herbal-tea.gif' %}" alt="Herbal Teas">
+                    <div class="category-label">
+                        <h3>Herbal Teas</h3>
+                        <p>Natural wellness blends for a healthy lifestyle</p>
+                    </div>
+                    <div class="category-btn-wrap">
+                        <a href="{% url 'products' %}?q=herbal tea" class="category-btn">Shop Now &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <img src="{% static 'images/flavoured-tea.gif' %}" alt="Flavoured Teas">
+                    <div class="category-label">
+                        <h3>Flavoured Teas</h3>
+                        <p>Refreshing flavours made from nature</p>
+                    </div>
+                    <div class="category-btn-wrap">
+                        <a href="{% url 'products' %}?q=flavoured tea" class="category-btn">Shop Now &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <img src="{% static 'images/spices-powder.gif' %}" alt="Dried Products">
+                    <div class="category-label">
+                        <h3>Dried Products</h3>
+                        <p>Dehydrated fruits & vegetable powders</p>
+                    </div>
+                    <div class="category-btn-wrap">
+                        <a href="{% url 'products' %}?q=dried products" class="category-btn">Shop Now &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <img src="{% static 'images/spices-powder.gif' %}" alt="Spices">
+                    <div class="category-label">
+                        <h3>Spices</h3>
+                        <p>Authentic Sri Lankan aroma & flavour</p>
+                    </div>
+                    <div class="category-btn-wrap">
+                        <a href="{% url 'products' %}?q=spices" class="category-btn">Shop Now &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <img src="{% static 'images/kithul-products-foods.gif' %}" alt="Kithul Products">
+                    <div class="category-label">
+                        <h3>Kithul Products</h3>
+                        <p>Traditional sweetness from nature</p>
+                    </div>
+                    <div class="category-btn-wrap">
+                        <a href="{% url 'products' %}?q=kithul" class="category-btn">Shop Now &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <img src="{% static 'images/hotel-supplies-foods.gif' %}" alt="Hotel Supplies">
+                    <div class="category-label">
+                        <h3>Hotel Supplies</h3>
+                        <p>Bulk supplies for hotels, offices & restaurants</p>
+                    </div>
+                    <div class="category-btn-wrap">
+                        <a href="{% url 'products' %}?q=hotel supplies" class="category-btn">Shop Now &rarr;</a>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+
+<!-- ================================================
+     ABOUT SECTION
+================================================ -->
+{% if about_summary %}
+<section class="about-section" id="about">
+    <div class="about-inner">
+
+        <div class="about-text-col">
+            <p class="about-eyebrow">— About Us</p>
+
+            {% if about_summary.subtitle %}
+                <p class="about-sub">{{ about_summary.subtitle }}</p>
+            {% else %}
+                <p class="about-sub">A Few Words About Us</p>
+            {% endif %}
+
+            {% if about_summary.title %}
+                <h2>{{ about_summary.title }}</h2>
+            {% endif %}
+
+            {% if about_summary.description %}
+                <p class="about-body">{{ about_summary.description|linebreaksbr }}</p>
+            {% endif %}
+
+            {% if about_summary.button_text and about_summary.button_url %}
+                <a href="{{ about_summary.button_url }}" class="about-download-btn">
+                    <span>→</span> {{ about_summary.button_text }}
+                </a>
+            {% else %}
+                <a href="{% url 'about' %}" class="about-download-btn">
+                    <span>→</span> Read More
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="about-brand-col">
+            <div class="about-brand-box">
+                {% if about_summary.image %}
+                    <img src="{{ about_summary.image.url }}" alt="{{ about_summary.title }}" class="about-brand-logo">
+                {% else %}
+                    <img src="{% static 'images/logo.webp' %}" alt="Everbolt Food Products" class="about-brand-logo">
+                {% endif %}
+
+                {% if about_summary.content_json.tagline %}
+                    <p class="about-tagline">{{ about_summary.content_json.tagline }}</p>
+                {% else %}
+                    <p class="about-tagline">"A Commitment to Natural Wellness"</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================================================
+     WHY CHOOSE US
+================================================ -->
+{% if why_choose_us %}
+<section class="why-section">
+    <div class="container">
+
+        {% if why_choose_us.title %}
+            <h2 class="section-title">{{ why_choose_us.title }}</h2>
+        {% else %}
+            <h2 class="section-title">Why Choose Us</h2>
+        {% endif %}
+
+        {% if why_choose_us.description %}
+            <p class="section-subtitle">{{ why_choose_us.description }}</p>
+        {% endif %}
+
+        <div class="why-grid">
+
+            {% if why_choose_us.content_json %}
+                {% for item in why_choose_us.content_json %}
+                <div class="why-card">
+                    <div class="why-icon">{{ item.icon|default:"✔" }}</div>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.description }}</p>
+                    {% if item.url %}
+                        <a href="{{ item.url }}" class="why-btn">{{ item.button_text|default:"Read More" }}</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="why-card">
+                    <div class="why-icon">🌱</div>
+                    <h3>100% NATURAL</h3>
+                    <p>All our products are 100% natural, crafted with care to ensure quality and purity.</p>
+                    <a href="{% url 'about' %}" class="why-btn">Read More</a>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">✔</div>
+                    <h3>HIGH QUALITY</h3>
+                    <p>Our products are of the highest quality and meticulously crafted to deliver excellence and reliability you can trust.</p>
+                    <a href="{% url 'about' %}" class="why-btn">Read More</a>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">👤</div>
+                    <h3>CUSTOMER CARE</h3>
+                    <p>We prioritize exceptional customer care, ensuring your satisfaction with dedicated support every step of the way.</p>
+                    <a href="{% url 'contact' %}" class="why-btn">Read More</a>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🚚</div>
+                    <h3>DELIVERY</h3>
+                    <p>We ensure reliable and prompt delivery, bringing your products to you with care and efficiency.</p>
+                    <a href="{% url 'contact' %}" class="why-btn">Read More</a>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================================================
+     FEATURED PRODUCTS
+================================================ -->
+{% if home_products %}
+<section class="home-products-section">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+
+        <div class="product-grid">
+            {% for product in home_products %}
+            <div class="product-card compact-product-card">
+
+                <a href="{% url 'product_detail' product.id %}" class="product-link">
+                    <div class="product-image-box">
+                        {% if product.main_image %}
+                            {% if product.main_image|slice:":4" == "http" %}
+                                <img src="{{ product.main_image }}"
+                                     alt="{{ product.product_name|default:product.display_name }}"
+                                     loading="lazy">
+                            {% else %}
+                                <img src="{{ erp_media_base_url }}{{ product.main_image }}"
+                                     alt="{{ product.product_name|default:product.display_name }}"
+                                     loading="lazy">
+                            {% endif %}
+                        {% else %}
+                            <img src="{% static 'images/no-image.webp' %}"
+                                 alt="No image available"
+                                 loading="lazy">
+                        {% endif %}
+                    </div>
+
+                    <div class="product-card-body compact-product-body">
+                        <p class="product-cat">{{ product.category_name|default:"Product" }}</p>
+                        <h4>{{ product.product_name|default:product.display_name }}</h4>
+                        {% if product.website_price %}
+                            <p class="product-price">රු{{ product.website_price }}</p>
+                        {% elif product.price %}
+                            <p class="product-price">රු{{ product.price }}</p>
+                        {% else %}
+                            <p class="product-price price-request">Price on Request</p>
+                        {% endif %}
+                    </div>
+                </a>
+
+                <a href="{% url 'product_detail' product.id %}" class="add-to-cart-btn compact-view-btn">
+                    View Product
+                </a>
+
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================================================
+     FAQ
+================================================ -->
+{% if faq %}
+<section class="faq-section">
+    <div class="container">
+
+        {% if faq.title %}
+            <h2 class="faq-title">{{ faq.title }}</h2>
+        {% else %}
+            <h2 class="faq-title">You Might Want to Know:</h2>
+        {% endif %}
+
+        <div class="faq-divider"></div>
+
+        {% if faq.content_json %}
+            {% for item in faq.content_json %}
+            <div class="faq-item">
+                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                    <span>{{ item.question|default:item.title }}</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <p>{{ item.answer|default:item.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+
+        {% else %}
+            <div class="faq-item">
+                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                    <span>FAQs</span><span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <p>Find answers to frequently asked questions about our products, ordering, and delivery.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                    <span>Packaging Policy</span><span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <p>All products are carefully packaged to maintain freshness and quality during transit.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                    <span>Our Values</span><span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <p>We are committed to natural wellness, quality ingredients, and sustainable practices.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-btn" onclick="toggleFaq(this)" type="button">
+                    <span>How to Order</span><span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <p>Browse our products and contact us for samples, pricing, hotel supply orders, and bulk orders.</p>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================================================
+     CTA
+================================================ -->
+{% if cta %}
+<section class="cta-section" id="contact">
+    <div class="container">
+        {% if cta.title %}
+            <h2>{{ cta.title }}</h2>
+        {% else %}
+            <h2>Need Products for Your Hotel or Business?</h2>
+        {% endif %}
+        {% if cta.description %}
+            <p>{{ cta.description }}</p>
+        {% else %}
+            <p>Contact Everbolt Foods for product details, samples, pricing and supply arrangements.</p>
+        {% endif %}
+        {% if cta.button_text and cta.button_url %}
+            <a href="{{ cta.button_url }}" class="cta-btn">{{ cta.button_text }}</a>
+        {% else %}
+            <a href="{% url 'contact' %}" class="cta-btn">Contact Us</a>
+        {% endif %}
+    </div>
+</section>
+{% else %}
+<section class="cta-section" id="contact">
+    <div class="container">
+        <h2>Need Products for Your Hotel or Business?</h2>
+        <p>Contact Everbolt Foods for product details, samples, pricing and supply arrangements.</p>
+        <a href="{% url 'contact' %}" class="cta-btn">Contact Us</a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
